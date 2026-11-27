@@ -38,8 +38,7 @@ a { color: inherit; text-decoration: none; }
 .topbar-inner { min-height: 73px; justify-content: space-between; gap: 24px; }
 .brand { gap: 11px; font-size: 17px; line-height: 1.2; font-weight: 800; white-space: nowrap; }
 .brand small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: .055em; color: var(--quiet); font-weight: 750; }
-.brand-mark { width: 38px; height: 38px; display: grid; place-items: center; color: #f7f8f2; background: #181a15; border: 1px solid #31342d; border-radius: 12px; box-shadow: inset 0 1px 2px #767b6980; }
-.brand-mark .icon { width: 22px; height: 22px; }
+.brand-logo { display: block; width: 54px; height: auto; flex: none; }
 .topnav { gap: clamp(15px, 3vw, 35px); font-size: 13px; color: var(--body); font-weight: 700; }
 .mobile-import { display: none; }
 .catalog-trigger { padding: 0; color: inherit; background: none; border: 0; font-size: inherit; font-weight: inherit; }
@@ -181,11 +180,15 @@ a { color: inherit; text-decoration: none; }
 .method-card p { margin-top: 7px; max-width: 330px; }
 
 .footer { overflow: hidden; border-radius: 46px 46px 0 0; background: var(--wash); }
-.footer-content { display: flex; align-items: center; justify-content: space-between; padding-block: 34px; gap: 22px; }
+.footer-content { display: flex; align-items: center; justify-content: space-between; padding-block: 34px 24px; gap: 22px; }
 .footer .brand small { font-size: 11px; font-weight: 700; letter-spacing: 0; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 14px 26px; color: var(--body); font-size: 13px; font-weight: 700; }
 .footer-links a { display: inline-flex; align-items: center; gap: 4px; }
 .footer-links .icon { width: 15px; height: 15px; }
+.footer-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; padding-block: 16px 25px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 13px; }
+.footer-meta a { color: var(--body); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.validation-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.validation-status::before { width: 6px; height: 6px; border-radius: 50%; background: #788765; content: ""; }
 .footer-art {
   margin-bottom: clamp(-26px, -1.25vw, -9px);
   color: #516242;
@@ -299,8 +302,7 @@ main:has(#results:not([hidden])) .hero, main:has(#results:not([hidden])) #upload
   html { scroll-padding-top: 80px; }
   .topbar-inner { min-height: 64px; gap: 12px; }
   .brand { gap: 8px; font-size: 15px; }
-  .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
-  .brand-mark .icon { width: 19px; height: 19px; }
+  .brand-logo { width: 47px; }
   .brand small { font-size: 9px; }
   .topnav { gap: 13px; }
   .topnav > a[href="#validador"], .topnav > a[href="#metodologia"], .topnav .header-link { display: none; }
@@ -332,6 +334,8 @@ main:has(#results:not([hidden])) .hero, main:has(#results:not([hidden])) #upload
 }
 
 @media (max-width: 350px) {
+  .brand-logo { width: 41px; }
+  .topnav { gap: 10px; }
   .hero h1 { font-size: 35px; }
   .check-top { flex-wrap: wrap; }
 }

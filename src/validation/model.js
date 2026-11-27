@@ -145,8 +145,8 @@ export async function readModel(xml) {
   }
 
   const nodes = flowElements.filter(element => isType(element, 'FlowNode'));
-  const defaultActivities = nodes.filter(element => element.default);
-  for (const element of defaultActivities) {
+  const nodesWithDefaultFlow = nodes.filter(element => element.default);
+  for (const element of nodesWithDefaultFlow) {
     if (!outgoing.get(element)?.includes(element.default)) {
       throw new Error(`O fluxo padrão de ${element.id || 'um elemento sem ID'} precisa ser uma das suas saídas.`);
     }
@@ -155,10 +155,18 @@ export async function readModel(xml) {
   const events = nodes.filter(element => isType(element, 'Event'));
   const temporalEvents = events.filter(event => hasEventDefinition(event, 'TimerEventDefinition'));
   const conditionalEvents = events.filter(event => hasEventDefinition(event, 'ConditionalEventDefinition'));
-  const decisionGateways = nodes.filter(element => {
-    const isDecision = ['ExclusiveGateway', 'InclusiveGateway', 'ComplexGateway'].some(type => isType(element, type));
-    return isDecision && (outgoing.get(element)?.length || 0) > 1;
+  const activities = nodes.filter(element => isType(element, 'Activity'));
+  const branches = nodes.filter(element => (outgoing.get(element)?.length || 0) > 1);
+  const decisionGateways = branches.filter(element =>
+    ['ExclusiveGateway', 'InclusiveGateway', 'ComplexGateway'].some(type => isType(element, type))
+  );
+  const conditionalActivityBranches = activities.filter(element => {
+    const exits = outgoing.get(element);
+    return exits?.length > 1 && exits.some(flow => flow.conditionExpression);
   });
+  const eventBasedBranches = branches.filter(element =>
+    isType(element, 'EventBasedGateway') && element.eventGatewayType !== 'Parallel'
+  );
 
   return {
     rootElement,
@@ -174,8 +182,10 @@ export async function readModel(xml) {
     events,
     temporalEvents,
     conditionalEvents,
-    activities: nodes.filter(element => isType(element, 'Activity')),
-    defaultActivities,
+    activities,
+    nodesWithDefaultFlow,
+    defaultFlowBranches: [...decisionGateways, ...conditionalActivityBranches],
+    eventBasedBranches,
     decisionGateways,
     exclusiveSplits: decisionGateways.filter(element => isType(element, 'ExclusiveGateway'))
   };

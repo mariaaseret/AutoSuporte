@@ -52,6 +52,8 @@ test('identifica saídas exclusivas pelo fluxo do XML, sem exigir legenda na con
   const valid = await validateBpmn(decision('Completa', 'Incompleta'));
   assert.equal(valid.diagramCount, 0);
   assert.equal(check(valid, 'legendas-gateways').status, 'pass');
+  assert.equal(check(valid, 'fluxo-padrao').status, 'review');
+  assert.deepEqual(check(valid, 'fluxo-padrao').findings.map(item => item.elementId), ['Caminho1']);
   assert.equal(check(valid, 'tarefa-gateway').status, 'review');
   assert.equal(check(valid, 'tarefa-gateway').findings.length, 0);
 
@@ -59,6 +61,90 @@ test('identifica saídas exclusivas pelo fluxo do XML, sem exigir legenda na con
   const exclusive = check(invalid, 'legendas-gateways');
   assert.equal(exclusive.status, 'fail');
   assert.deepEqual(exclusive.findings.map(item => item.elementId), ['Caminho1', 'Caminho2']);
+});
+
+test('solicita fluxo padrão em decisões não paralelas e em atividades com saídas condicionais', async () => {
+  const splits = [
+    'exclusiveGateway id="Ramo"',
+    'inclusiveGateway id="Ramo"',
+    'complexGateway id="Ramo"',
+    'task id="Ramo" name="Analisar pedido"'
+  ];
+
+  for (const split of splits) {
+    const result = await validateBpmn(document(processXml(`
+      ${start}<bpmn:${split} />${end}
+      ${flow('Entrada', 'Inicio', 'Ramo')}
+      <bpmn:sequenceFlow id="CaminhoA" sourceRef="Ramo" targetRef="Fim" name="Aprovado">
+        <bpmn:conditionExpression>aprovado</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      ${flow('CaminhoB', 'Ramo', 'Fim', 'Rejeitado')}
+    `)));
+
+    const item = check(result, 'fluxo-padrao');
+    assert.equal(item.status, 'fail', split);
+    assert.deepEqual(item.findings.map(({ elementId, severity }) => [elementId, severity]), [['Ramo', 'fail']]);
+    assert.match(item.findings[0].message, /Defina uma das saídas como fluxo padrão/);
+  }
+});
+
+test('isenta saídas paralelas e exige documentar o caminho esperado em decisões baseadas em eventos', async () => {
+  const fixture = branch => document(processXml(`
+    ${start}${branch}
+    <bpmn:receiveTask id="ReceberA" name="Receber confirmação" />
+    <bpmn:receiveTask id="ReceberB" name="Receber cancelamento" />
+    ${end}
+    ${flow('Entrada', 'Inicio', 'Ramo')}
+    ${flow('CaminhoA', 'Ramo', 'ReceberA')}
+    ${flow('CaminhoB', 'Ramo', 'ReceberB')}
+    ${flow('SaidaA', 'ReceberA', 'Fim')}
+    ${flow('SaidaB', 'ReceberB', 'Fim')}
+  `));
+
+  for (const parallel of [
+    '<bpmn:parallelGateway id="Ramo" />',
+    '<bpmn:eventBasedGateway id="Ramo" eventGatewayType="Parallel" instantiate="true" />',
+    '<bpmn:task id="Ramo" name="Iniciar atendimento" />'
+  ]) {
+    const result = await validateBpmn(fixture(parallel));
+    assert.equal(check(result, 'fluxo-padrao').status, 'na', parallel);
+  }
+
+  const eventBased = doc => fixture(`<bpmn:eventBasedGateway id="Ramo">
+    <bpmn:documentation>${doc}</bpmn:documentation>
+  </bpmn:eventBasedGateway>`);
+
+  for (const text of ['', 'Caminho esperado: \n outra anotação']) {
+    const missing = check(await validateBpmn(eventBased(text)), 'fluxo-padrao');
+    assert.equal(missing.status, 'fail');
+    assert.equal(missing.findings[0].elementId, 'Ramo');
+    assert.match(missing.findings[0].message, /documentação deste gateway/);
+  }
+
+  const documented = check(await validateBpmn(eventBased('Nota da decisão.\nCaminho esperado: Receber confirmação')), 'fluxo-padrao');
+  assert.equal(documented.status, 'review');
+  assert.equal(documented.findings[0].elementId, 'Ramo');
+});
+
+test('mantém os fluxos padrão definidos para revisão mesmo quando outra decisão tem uma pendência', async () => {
+  const result = await validateBpmn(document(processXml(`
+    ${start}
+    <bpmn:exclusiveGateway id="SemPadrao" />
+    <bpmn:exclusiveGateway id="ComPadrao" default="SaidaEsperada" />
+    ${end}
+    ${flow('Entrada', 'Inicio', 'SemPadrao')}
+    ${flow('CaminhoA', 'SemPadrao', 'ComPadrao', 'Recebido')}
+    ${flow('CaminhoB', 'SemPadrao', 'Fim', 'Cancelado')}
+    ${flow('SaidaEsperada', 'ComPadrao', 'Fim', 'Aprovado')}
+    ${flow('SaidaAlternativa', 'ComPadrao', 'Fim', 'Arquivado')}
+  `)));
+
+  const item = check(result, 'fluxo-padrao');
+  assert.equal(item.status, 'fail');
+  assert.deepEqual(item.findings.map(({ elementId, severity }) => [elementId, severity]), [
+    ['SemPadrao', 'fail'],
+    ['SaidaEsperada', 'review']
+  ]);
 });
 
 test('ignora piscina sem fluxo detalhado e separa os eventos de subprocessos', async () => {

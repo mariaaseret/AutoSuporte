@@ -6,13 +6,11 @@
     <meta name="theme-color" content="#fafaf8">
     <meta name="description" content="Confira diagramas BPMN com o checklist do Escritório de Gestão de Processos da SEPLAN SC.">
     <title>AutoSuporte | Validador BPMN</title>
+    <link rel="icon" type="image/png" href="/src/assets/eproc-logo.icon.png?inline">
     <link rel="stylesheet" href="/src/styles.css">
   </head>
   <body>
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <symbol id="i-brand" viewBox="0 0 24 24">
-        <path d="M4 4h5v5H4zM15 15h5v5h-5zM15 4h5v5h-5zM9 6.5h6m2.5 2.5v6M6.5 9v6a2.5 2.5 0 0 0 2.5 2.5h6"/>
-      </symbol>
       <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
       <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
@@ -32,8 +30,8 @@
     <header class="topbar" id="inicio">
       <div class="wrap topbar-inner">
         <a class="brand" href="#inicio" aria-label="AutoSuporte, início">
-          <span class="brand-mark"><svg class="icon"><use href="#i-brand"/></svg></span>
-          <span>AutoSuporte<small>EPROC · SEPLAN SC</small></span>
+          <img class="brand-logo" src="/src/assets/eproc-logo.png" alt="EPROC SEPLAN" width="132" height="117">
+          <span>AutoSuporte<small>Validador BPMN</small></span>
         </a>
         <nav class="topnav" aria-label="Navegação principal">
           <a href="#validador">Validador</a>
@@ -55,7 +53,7 @@
         </div>
         <div class="hero-scene" aria-hidden="true">
           <div class="scene-panel">
-            <div class="scene-header"><span><svg class="icon"><use href="#i-brand"/></svg> Fluxo de processo</span><span class="scene-format">BPMN 2.0</span></div>
+            <div class="scene-header"><span><svg class="icon"><use href="#i-stack"/></svg> Fluxo de processo</span><span class="scene-format">BPMN 2.0</span></div>
             <div class="scene-flow">
               <div class="scene-node"><i class="scene-event"></i><span>Início</span></div>
               <div class="scene-edge"></div>
@@ -121,6 +119,8 @@
             <div class="metric" data-status="na"><dt><svg class="icon"><use href="#i-minus"/></svg> Não se aplicam</dt><dd id="count-na">0</dd></div>
           </dl>
 
+          <div id="review-assistant"></div>
+
           <div class="result-grid">
             <section class="viewer-card" aria-labelledby="viewer-heading">
               <div class="viewer-head">
@@ -182,13 +182,17 @@
       <div class="wrap">
         <div class="footer-content">
           <div class="brand">
-            <span class="brand-mark"><svg class="icon"><use href="#i-brand"/></svg></span>
+            <img class="brand-logo" src="/src/assets/eproc-logo.png" alt="EPROC SEPLAN" width="132" height="117">
             <span>AutoSuporte<small>Ferramenta de apoio à revisão BPMN</small></span>
           </div>
           <div class="footer-links">
             <a href="https://www.seplan.sc.gov.br/eproc/" target="_blank" rel="noopener noreferrer">EPROC / SEPLAN SC <svg class="icon"><use href="#i-external"/></svg></a>
             <a href="https://github.com/bpmn-io/bpmnlint" target="_blank" rel="noopener noreferrer">Motor bpmnlint <svg class="icon"><use href="#i-external"/></svg></a>
           </div>
+        </div>
+        <div class="footer-meta">
+          <p>Criada por <a href="https://mariaaseret.github.io/">Maria Teresa Silva Santos</a></p>
+          <p class="validation-status">Ferramenta em validação</p>
         </div>
         <div class="footer-art" aria-hidden="true">AutoSuporte</div>
       </div>

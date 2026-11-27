@@ -113,6 +113,33 @@ function inspectMessageFlows(model) {
   });
 }
 
+function inspectDefaultFlows(model) {
+  return [
+    ...model.defaultFlowBranches.filter(element => !element.default).map(element => finding(
+      element,
+      'Defina uma das saídas como fluxo padrão e confira se ela representa o caminho esperado do processo.',
+      'fail'
+    )),
+    ...model.nodesWithDefaultFlow.map(({ default: flow }) =>
+      finding(flow, 'Confira se este fluxo padrão representa o caminho esperado do processo.')
+    ),
+    ...model.eventBasedBranches.map(element => {
+      const hasExpectedPath = element.documentation?.some(({ text }) =>
+        text?.split(/\r?\n/u).some(line => /^caminho esperado\s*:\s*\S/iu.test(line.trim()))
+      );
+      if (hasExpectedPath) {
+        return finding(element, 'Confira se o caminho esperado documentado corresponde a uma saída acionada por evento.');
+      }
+
+      return finding(
+        element,
+        'Registre o caminho esperado na documentação deste gateway, em uma linha com “Caminho esperado: nome da saída”. A escolha da saída neste gateway é determinada pelos eventos.',
+        'fail'
+      );
+    })
+  ];
+}
+
 export const definitions = [
   {
     id: 'inicio-piscina',
@@ -238,13 +265,11 @@ export const definitions = [
     id: 'fluxo-padrao',
     title: 'Fluxo padrão e caminho esperado',
     section: diagram,
-    type: 'manual',
-    reference: 'Página 1 · Conectores, fluxo padrão',
-    description: 'Quando o diagrama usar fluxo padrão, confirme se ele representa o caminho esperado do processo.',
-    applies: model => model.defaultActivities.length > 0,
-    inspect: model => model.defaultActivities.map(activity =>
-      finding(activity.default, 'Confira se este fluxo corresponde ao caminho esperado do processo.')
-    )
+    type: 'assisted',
+    reference: 'Página 1 · Conectores, fluxo padrão · Regra complementar do AutoSuporte',
+    description: 'Defina um fluxo padrão nas decisões ou atividades com múltiplas saídas condicionais. Nas decisões baseadas em eventos, documente o caminho esperado no gateway.',
+    applies: model => model.defaultFlowBranches.length > 0 || model.nodesWithDefaultFlow.length > 0 || model.eventBasedBranches.length > 0,
+    inspect: inspectDefaultFlows
   },
   {
     id: 'direcao-leitura',

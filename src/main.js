@@ -3,6 +3,7 @@ import 'bpmn-js/dist/assets/diagram-js.css';
 import 'bpmn-js/dist/assets/bpmn-js.css';
 
 import exampleXml from './assets/exemplo.bpmn?raw';
+import { mountReviewPanel } from './review-panel.js';
 import { checklist, validateBpmn } from './validation/index.js';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -40,6 +41,7 @@ let dragDepth = 0;
 let viewer;
 let highlighted;
 let viewerReady = false;
+let disposeReviewPanel;
 const manualDecisions = new Map();
 
 function element(tag, className, content) {
@@ -316,6 +318,8 @@ async function analyze(name, readXml, example = false) {
     manualDecisions.clear();
     filter = 'all';
     renderResults();
+    disposeReviewPanel?.();
+    disposeReviewPanel = mountReviewPanel(byId('review-assistant'), { analysis, xml, locateFinding });
     setImportStatus();
 
     const notice = byId('analysis-warnings');
