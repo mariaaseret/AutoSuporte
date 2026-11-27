@@ -1,0 +1,35 @@
+# AutoSuporte BPMN
+
+Ferramenta de apoio à revisão de diagramas BPMN com base no checklist do Escritório de Gestão e Desburocratização de Processos (EPROC/SEPLAN de Santa Catarina). [Portal do EPROC](https://www.seplan.sc.gov.br/eproc/)
+
+## Como usar
+
+1. Selecione ou arraste um arquivo `.bpmn` ou `.xml` de até 10 MB. O exemplo disponível na página apresenta um fluxo de serviço público fictício.
+2. Abra uma pendência e selecione o elemento indicado para localizá-lo no diagrama. O arquivo precisa conter dados gráficos BPMN DI para exibir a visualização.
+3. Registre seu parecer nos itens de revisão manual e baixe o relatório em texto. Baixe o relatório antes de abrir outro arquivo ou fechar a página, pois os pareceres ficam na sessão atual.
+
+O processamento ocorre no navegador. O aplicativo carrega a imagem, as fontes e o exemplo da própria compilação. A edição do BPMN pode ser feita na ferramenta de modelagem de origem.
+
+## Critérios e manutenção
+
+O catálogo na interface descreve os critérios da página 2 do checklist usado neste projeto e duas orientações de conectores da página 1. A página 1 também contém o exemplo que orientou a interpretação das legendas de decisões exclusivas. Em decisões exclusivas, cada caminho deve ter uma legenda que descreva a condição. Nos gateways usados só para convergência, a regra de legendas das saídas fica dispensada.
+
+- **Conforme** e **Ajuste necessário** mostram verificações concluídas automaticamente ou pareceres registrados pelo revisor.
+- **Revisão manual** cobre interpretação de contexto e comparação com informações externas, como Taiga, Camunda, PPN e Instrução de Trabalho. Os itens assistidos trazem indícios quando o arquivo permite.
+- **Não se aplica** cobre critérios sem elementos aplicáveis no arquivo ou decisões registradas pelo revisor.
+
+O relatório orienta a revisão técnica. A equipe valida a adequação do processo e formaliza a aprovação no fluxo institucional.
+
+A implementação mantém o catálogo e as regras em `src/validation/`. O [bpmnlint](https://github.com/bpmn-io/bpmnlint) executa as regras do EPROC sobre o modelo lido pelo bpmn-moddle. O [bpmn-js](https://github.com/bpmn-io/bpmn-js) renderiza a visualização. Ao atualizar o checklist, revise as referências dos critérios e execute os testes com diagramas representativos.
+
+## Desenvolvimento
+
+Requer Node.js 22.12 ou posterior e pnpm 11.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm dev
+```
+
+`pnpm build` gera `dist/index.html`, com o aplicativo e os recursos incorporados. Abra o HTML no navegador para uso local ou sirva a pasta `dist/` em uma hospedagem estática. A compilação inclui os avisos de licença das dependências distribuídas.

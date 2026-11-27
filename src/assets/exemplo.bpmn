@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  id="Definicoes_Exemplo" targetNamespace="urn:exemplo:validador-bpmn">
+  <bpmn:collaboration id="Colaboracao_Servico">
+    <bpmn:participant id="Piscina_Servico" name="Análise de solicitação de serviço público" processRef="Processo_Servico" />
+  </bpmn:collaboration>
+  <bpmn:process id="Processo_Servico" name="Análise de solicitação de serviço público" isExecutable="false">
+    <bpmn:laneSet id="Raias_Servico">
+      <bpmn:lane id="Raia_Atendimento" name="Atendimento">
+        <bpmn:flowNodeRef>Inicio_Solicitacao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Tarefa_Triar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Tarefa_SolicitarComplementacao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fim_Complementacao</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Raia_Analise" name="Equipe de análise">
+        <bpmn:flowNodeRef>Tarefa_Conferir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Documentacao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Tarefa_Emitir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fim_ParecerEmitido</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Inicio_Solicitacao" name="Solicitação recebida">
+      <bpmn:outgoing>Fluxo_IniciarTriagem</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Tarefa_Triar" name="Triar solicitação (Portal de Serviços)">
+      <bpmn:incoming>Fluxo_IniciarTriagem</bpmn:incoming>
+      <bpmn:outgoing>Fluxo_EnviarParaAnalise</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Tarefa_Conferir" name="Conferir documentação (Portal de Serviços)">
+      <bpmn:incoming>Fluxo_EnviarParaAnalise</bpmn:incoming>
+      <bpmn:outgoing>Fluxo_AvaliarDocumentacao</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Documentacao" name="Documentação completa?" gatewayDirection="Diverging" default="Fluxo_DocumentacaoCompleta">
+      <bpmn:incoming>Fluxo_AvaliarDocumentacao</bpmn:incoming>
+      <bpmn:outgoing>Fluxo_DocumentacaoCompleta</bpmn:outgoing>
+      <bpmn:outgoing>Fluxo_DocumentacaoIncompleta</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Tarefa_Emitir" name="Emitir parecer (Portal de Serviços)">
+      <bpmn:incoming>Fluxo_DocumentacaoCompleta</bpmn:incoming>
+      <bpmn:outgoing>Fluxo_EncerrarComParecer</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Fim_ParecerEmitido" name="Parecer emitido">
+      <bpmn:incoming>Fluxo_EncerrarComParecer</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Tarefa_SolicitarComplementacao" name="Solicitar complementação (Portal de Serviços)">
+      <bpmn:incoming>Fluxo_DocumentacaoIncompleta</bpmn:incoming>
+      <bpmn:outgoing>Fluxo_EncerrarComPendencia</bpmn:outgoing>
+    </bpmn:task>
+    <!-- Evento sem legenda para demonstrar a regra de revisão no exemplo. -->
+    <bpmn:endEvent id="Fim_Complementacao">
+      <bpmn:incoming>Fluxo_EncerrarComPendencia</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Fluxo_IniciarTriagem" sourceRef="Inicio_Solicitacao" targetRef="Tarefa_Triar" />
+    <bpmn:sequenceFlow id="Fluxo_EnviarParaAnalise" sourceRef="Tarefa_Triar" targetRef="Tarefa_Conferir" />
+    <bpmn:sequenceFlow id="Fluxo_AvaliarDocumentacao" sourceRef="Tarefa_Conferir" targetRef="Gateway_Documentacao" />
+    <bpmn:sequenceFlow id="Fluxo_DocumentacaoCompleta" name="Completa" sourceRef="Gateway_Documentacao" targetRef="Tarefa_Emitir" />
+    <bpmn:sequenceFlow id="Fluxo_DocumentacaoIncompleta" name="Incompleta" sourceRef="Gateway_Documentacao" targetRef="Tarefa_SolicitarComplementacao">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">documentacaoIncompleta</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Fluxo_EncerrarComParecer" sourceRef="Tarefa_Emitir" targetRef="Fim_ParecerEmitido" />
+    <bpmn:sequenceFlow id="Fluxo_EncerrarComPendencia" sourceRef="Tarefa_SolicitarComplementacao" targetRef="Fim_Complementacao" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagrama_Servico">
+    <bpmndi:BPMNPlane id="Plano_Servico" bpmnElement="Colaboracao_Servico">
+      <bpmndi:BPMNShape id="Visual_Piscina_Servico" bpmnElement="Piscina_Servico" isHorizontal="true">
+        <dc:Bounds x="34" y="50" width="934" height="326" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Raia_Atendimento" bpmnElement="Raia_Atendimento" isHorizontal="true">
+        <dc:Bounds x="64" y="50" width="904" height="163" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Raia_Analise" bpmnElement="Raia_Analise" isHorizontal="true">
+        <dc:Bounds x="64" y="213" width="904" height="163" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Inicio_Solicitacao" bpmnElement="Inicio_Solicitacao">
+        <dc:Bounds x="139" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="113" y="154" width="88" height="30" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Tarefa_Triar" bpmnElement="Tarefa_Triar">
+        <dc:Bounds x="226" y="96" width="124" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Tarefa_Conferir" bpmnElement="Tarefa_Conferir">
+        <dc:Bounds x="406" y="266" width="124" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Gateway_Documentacao" bpmnElement="Gateway_Documentacao" isMarkerVisible="true">
+        <dc:Bounds x="580" y="275" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="562" y="331" width="86" height="30" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Tarefa_Emitir" bpmnElement="Tarefa_Emitir">
+        <dc:Bounds x="725" y="266" width="124" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Fim_ParecerEmitido" bpmnElement="Fim_ParecerEmitido">
+        <dc:Bounds x="889" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="865" y="324" width="84" height="15" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Tarefa_SolicitarComplementacao" bpmnElement="Tarefa_SolicitarComplementacao">
+        <dc:Bounds x="725" y="96" width="124" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Visual_Fim_Complementacao" bpmnElement="Fim_Complementacao">
+        <dc:Bounds x="889" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Visual_Fluxo_IniciarTriagem" bpmnElement="Fluxo_IniciarTriagem">
+        <di:waypoint x="175" y="130" />
+        <di:waypoint x="226" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Visual_Fluxo_EnviarParaAnalise" bpmnElement="Fluxo_EnviarParaAnalise">
+        <di:waypoint x="350" y="130" />
+        <di:waypoint x="378" y="130" />
+        <di:waypoint x="378" y="300" />
+        <di:waypoint x="406" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Visual_Fluxo_AvaliarDocumentacao" bpmnElement="Fluxo_AvaliarDocumentacao">
+        <di:waypoint x="530" y="300" />
+        <di:waypoint x="580" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Visual_Fluxo_DocumentacaoCompleta" bpmnElement="Fluxo_DocumentacaoCompleta">
+        <di:waypoint x="630" y="300" />
+        <di:waypoint x="725" y="300" />
+        <bpmndi:BPMNLabel><dc:Bounds x="654" y="280" width="58" height="15" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Visual_Fluxo_DocumentacaoIncompleta" bpmnElement="Fluxo_DocumentacaoIncompleta">
+        <di:waypoint x="605" y="275" />
+        <di:waypoint x="605" y="130" />
+        <di:waypoint x="725" y="130" />
+        <bpmndi:BPMNLabel><dc:Bounds x="627" y="110" width="68" height="15" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Visual_Fluxo_EncerrarComParecer" bpmnElement="Fluxo_EncerrarComParecer">
+        <di:waypoint x="849" y="300" />
+        <di:waypoint x="889" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Visual_Fluxo_EncerrarComPendencia" bpmnElement="Fluxo_EncerrarComPendencia">
+        <di:waypoint x="849" y="130" />
+        <di:waypoint x="889" y="130" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

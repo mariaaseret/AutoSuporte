@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { checklist, validateBpmn } from './index.js';
+
+const document = body => `<?xml version="1.0" encoding="UTF-8"?>
+  <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+    xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+    targetNamespace="https://example.invalid/bpmn">
+    ${body}
+  </bpmn:definitions>`;
+
+const processXml = body => `<bpmn:process id="Processo" name="Analisar solicitação">${body}</bpmn:process>`;
+const flow = (id, from, to, name = '') =>
+  `<bpmn:sequenceFlow id="${id}" sourceRef="${from}" targetRef="${to}" name="${name}" />`;
+const start = '<bpmn:startEvent id="Inicio" name="Solicitação recebida" />';
+const end = '<bpmn:endEvent id="Fim" name="Solicitação analisada" />';
+const check = (result, id) => result.checks.find(item => item.id === id);
+
+test('a amostra selecionável tem um achado com vínculo e mantém os documentos para revisão', async () => {
+  const xml = await readFile(new URL('../assets/exemplo.bpmn', import.meta.url), 'utf8');
+  const result = await validateBpmn(xml);
+
+  assert.equal(result.diagramCount, 1);
+  assert.equal(result.processCount, 1);
+  assert.equal(result.warnings.length, 0);
+  assert.equal(result.checks.length, checklist.length);
+  assert.equal(new Set(checklist.map(item => item.id)).size, checklist.length);
+
+  const failures = result.checks.filter(item => item.status === 'fail');
+  assert.deepEqual(failures.map(item => item.id), ['legendas-eventos']);
+  assert.deepEqual(failures[0].findings.map(item => item.elementId), ['Fim_Complementacao']);
+  assert.equal(check(result, 'cartao-taiga').status, 'review');
+  assert.equal(check(result, 'eventos-temporais').status, 'na');
+});
+
+test('identifica saídas exclusivas pelo fluxo do XML, sem exigir legenda na convergência', async () => {
+  const decision = (firstPath, secondPath) => document(processXml(`
+    ${start}
+    <bpmn:task id="Analisar" name="Analisar documentação (Sistema)" />
+    <bpmn:exclusiveGateway id="Decisao" default="Caminho1" />
+    <bpmn:exclusiveGateway id="Convergencia" />
+    ${end}
+    ${flow('Fluxo0', 'Inicio', 'Analisar')}
+    ${flow('Fluxo1', 'Analisar', 'Decisao')}
+    ${flow('Caminho1', 'Decisao', 'Convergencia', firstPath)}
+    ${flow('Caminho2', 'Decisao', 'Convergencia', secondPath)}
+    ${flow('FluxoFinal', 'Convergencia', 'Fim')}
+  `));
+
+  const valid = await validateBpmn(decision('Completa', 'Incompleta'));
+  assert.equal(valid.diagramCount, 0);
+  assert.equal(check(valid, 'legendas-gateways').status, 'pass');
+  assert.equal(check(valid, 'tarefa-gateway').status, 'review');
+  assert.equal(check(valid, 'tarefa-gateway').findings.length, 0);
+
+  const invalid = await validateBpmn(decision('', 'NÃO!'));
+  const exclusive = check(invalid, 'legendas-gateways');
+  assert.equal(exclusive.status, 'fail');
+  assert.deepEqual(exclusive.findings.map(item => item.elementId), ['Caminho1', 'Caminho2']);
+});
+
+test('ignora piscina sem fluxo detalhado e separa os eventos de subprocessos', async () => {
+  const result = await validateBpmn(document(`
+    ${processXml(`<bpmn:subProcess id="Interno" name="Analisar documento">${start}${end}</bpmn:subProcess>`)}
+    <bpmn:collaboration id="Colaboracao">
+      <bpmn:participant id="Piscina" processRef="Processo" name="Análise do pedido" />
+      <bpmn:participant id="Externo" name="Órgão externo" />
+    </bpmn:collaboration>
+  `));
+
+  for (const id of ['inicio-piscina', 'fim-piscina']) {
+    const item = check(result, id);
+    assert.equal(item.status, 'fail');
+    assert.deepEqual(item.findings.map(finding => finding.elementId), ['Piscina']);
+  }
+
+  assert.equal(check(result, 'nome-processo').status, 'review');
+  assert.equal(check(result, 'nome-processo').findings[0].elementId, 'Piscina');
+});
+
+test('sinaliza prazo genérico e mantém contexto semântico para revisão', async () => {
+  const result = await validateBpmn(document(processXml(`
+    ${start}
+    <bpmn:task id="SemNome" name="  " />
+    <bpmn:intermediateCatchEvent id="Prazo" name="Aguardar período!">
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration>P5D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Condicao" name="Documentos recebidos">
+      <bpmn:conditionalEventDefinition>
+        <bpmn:condition>documentosRecebidos</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    ${end}
+  `)));
+
+  assert.equal(check(result, 'rotulos-atividades').status, 'fail');
+  assert.equal(check(result, 'sistema-atividades').status, 'review');
+  assert.equal(check(result, 'eventos-temporais').status, 'fail');
+  assert.equal(check(result, 'eventos-temporais').findings[0].elementId, 'Prazo');
+  assert.equal(check(result, 'eventos-condicionais').status, 'review');
+});
+
+test('avalia se um fluxo de mensagem conecta piscinas diferentes', async () => {
+  const message = target => document(`
+    ${processXml(`${start}<bpmn:task id="Receber" name="Receber pedido" />${end}`)}
+    <bpmn:collaboration id="Colaboracao">
+      <bpmn:participant id="Piscina" processRef="Processo" name="Analisar solicitação" />
+      <bpmn:participant id="Externo" name="Órgão externo" />
+      <bpmn:messageFlow id="Mensagem" sourceRef="Receber" targetRef="${target}" />
+    </bpmn:collaboration>
+  `);
+
+  const valid = await validateBpmn(message('Externo'));
+  assert.equal(check(valid, 'fluxos-mensagem').status, 'pass');
+
+  const invalid = await validateBpmn(message('Piscina'));
+  assert.equal(check(invalid, 'fluxos-mensagem').status, 'fail');
+  assert.equal(check(invalid, 'fluxos-mensagem').findings[0].elementId, 'Mensagem');
+});
+
+test('recomenda a revisão de uma interseção detectada nas coordenadas do diagrama', async () => {
+  const result = await validateBpmn(document(`
+    ${processXml(`${start}${end}${flow('FluxoA', 'Inicio', 'Fim')}${flow('FluxoB', 'Inicio', 'Fim')}`)}
+    <bpmndi:BPMNDiagram id="Diagrama">
+      <bpmndi:BPMNPlane id="Desenho" bpmnElement="Processo">
+        <bpmndi:BPMNEdge id="LinhaA" bpmnElement="FluxoA">
+          <di:waypoint x="0" y="0" /><di:waypoint x="20" y="20" />
+        </bpmndi:BPMNEdge>
+        <bpmndi:BPMNEdge id="LinhaB" bpmnElement="FluxoB">
+          <di:waypoint x="0" y="20" /><di:waypoint x="20" y="0" />
+        </bpmndi:BPMNEdge>
+      </bpmndi:BPMNPlane>
+    </bpmndi:BPMNDiagram>
+  `));
+
+  const crossings = check(result, 'cruzamento-fluxos');
+  assert.equal(crossings.status, 'review');
+  assert.deepEqual(crossings.findings.map(finding => finding.elementId), ['FluxoA']);
+});
+
+test('recusa XML malformado, arquivos sem processo e ligações sem destino', async () => {
+  await assert.rejects(validateBpmn(''), /vazio/);
+  await assert.rejects(validateBpmn('<bpmn:definitions><process>'), /XML como BPMN/);
+  await assert.rejects(validateBpmn(`${document(processXml(start))}texto`), /XML como BPMN/);
+  await assert.rejects(validateBpmn(document('<bpmn:process id=Processo />')), /XML como BPMN/);
+  await assert.rejects(validateBpmn(document('')), /não contém um processo BPMN/);
+  await assert.rejects(
+    validateBpmn(document(processXml(`${start}${flow('Solto', 'Inicio', 'DestinoAusente')}`))),
+    /Referência não resolvida em Solto para DestinoAusente/
+  );
+});
+
+test('recusa conexões fora de seu escopo e permite extensões de modeladores', async () => {
+  await assert.rejects(validateBpmn(document(`
+    ${processXml(`${start}${flow('EntreProcessos', 'Inicio', 'Fim')}`)}
+    <bpmn:process id="OutroProcesso">${end}</bpmn:process>
+  `)), /precisa conectar elementos do mesmo processo ou subprocesso/);
+
+  await assert.rejects(validateBpmn(document(processXml(`
+    ${start}<bpmn:exclusiveGateway id="Decisao" default="Solto" />${end}
+    ${flow('Solto', 'Inicio', 'Fim')}
+  `))), /fluxo padrão de Decisao precisa ser uma das suas saídas/);
+
+  const result = await validateBpmn(document(`<bpmn:process id="Processo" outroAtributo="informação">
+    <bpmn:extensionElements>
+      <camunda:properties xmlns:camunda="http://camunda.org/schema/1.0/bpmn">
+        <camunda:property name="tipo" value="modelo" />
+      </camunda:properties>
+    </bpmn:extensionElements>
+    ${start}${end}
+  </bpmn:process>`));
+
+  assert.equal(check(result, 'inicio-piscina').status, 'pass');
+  assert.equal(check(result, 'fim-piscina').status, 'pass');
+  assert.deepEqual(result.warnings, ['O leitor encontrou o atributo adicional outroAtributo em Processo.']);
+});

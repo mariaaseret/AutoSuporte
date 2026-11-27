@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fafaf8">
+    <meta name="description" content="Confira diagramas BPMN com o checklist do Escritório de Gestão de Processos da SEPLAN SC.">
+    <title>AutoSuporte | Validador BPMN</title>
+    <link rel="stylesheet" href="/src/styles.css">
+  </head>
+  <body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-brand" viewBox="0 0 24 24">
+        <path d="M4 4h5v5H4zM15 15h5v5h-5zM15 4h5v5h-5zM9 6.5h6m2.5 2.5v6M6.5 9v6a2.5 2.5 0 0 0 2.5 2.5h6"/>
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M12.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.5L12.5 3zM12 3v8h8M9 15h6m-6 3h4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2L12 3zm0 7v4m0 3h.01"/></symbol>
+      <symbol id="i-review" viewBox="0 0 24 24"><circle cx="10" cy="10" r="5"/><path d="m14 14 5 5"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+      <symbol id="i-stack" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    </svg>
+
+    <a class="skip-link" href="#validador">Ir para o validador</a>
+    <header class="topbar" id="inicio">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="#inicio" aria-label="AutoSuporte, início">
+          <span class="brand-mark"><svg class="icon"><use href="#i-brand"/></svg></span>
+          <span>AutoSuporte<small>EPROC · SEPLAN SC</small></span>
+        </a>
+        <nav class="topnav" aria-label="Navegação principal">
+          <a href="#validador">Validador</a>
+          <a class="mobile-import" href="#upload">Importar</a>
+          <button type="button" class="catalog-trigger" data-open-checklist>Checklist</button>
+          <a href="#metodologia">Como funciona</a>
+          <a class="button button-quiet header-link" href="https://www.seplan.sc.gov.br/eproc/" target="_blank" rel="noopener noreferrer">Portal EPROC <svg class="icon"><use href="#i-external"/></svg></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="validador" tabindex="-1">
+      <section class="hero wrap" aria-labelledby="hero-heading">
+        <div class="hero-content">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Validador BPMN 2.0</p>
+          <h1 id="hero-heading">Confira seu<br> diagrama <span>BPMN.</span></h1>
+          <p class="hero-copy">Use o checklist do EPROC para encontrar pontos de ajuste e orientar a revisão do seu processo.</p>
+          <p class="privacy"><svg class="icon"><use href="#i-lock"/></svg> Seu arquivo permanece no navegador.</p>
+        </div>
+        <div class="hero-scene" aria-hidden="true">
+          <div class="scene-panel">
+            <div class="scene-header"><span><svg class="icon"><use href="#i-brand"/></svg> Fluxo de processo</span><span class="scene-format">BPMN 2.0</span></div>
+            <div class="scene-flow">
+              <div class="scene-node"><i class="scene-event"></i><span>Início</span></div>
+              <div class="scene-edge"></div>
+              <div class="scene-task">Analisar solicitação</div>
+              <div class="scene-edge"></div>
+              <div class="scene-node"><i class="scene-event scene-event-end"></i><span>Fim</span></div>
+            </div>
+            <div class="scene-footer"><span class="scene-check"><svg class="icon"><use href="#i-check"/></svg></span> Estrutura do fluxo</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="upload-panel" id="upload-panel" aria-labelledby="upload-heading">
+        <div class="wrap upload-grid" id="upload">
+          <div class="upload-card">
+            <div class="upload-heading">
+              <h2 id="upload-heading">Importe seu diagrama</h2>
+              <p>Exporte o processo do seu modelador em formato BPMN 2.0.</p>
+            </div>
+            <input type="file" id="file-input" accept=".bpmn,.xml,application/xml,text/xml" hidden>
+            <div class="drop-zone" id="drop-zone">
+              <span class="drop-icon"><svg class="icon"><use href="#i-upload"/></svg></span>
+              <div class="drop-copy"><strong>Arraste seu arquivo aqui</strong><span>.bpmn ou .xml · até 10 MB</span></div>
+              <button type="button" class="button button-primary" id="select-file">Selecionar arquivo <svg class="icon"><use href="#i-arrow"/></svg></button>
+            </div>
+            <p id="import-status" class="notice" role="status" aria-live="polite" hidden></p>
+          </div>
+
+          <aside class="example-card" aria-labelledby="example-heading">
+            <span class="example-icon"><svg class="icon"><use href="#i-file"/></svg></span>
+            <div>
+              <h2 id="example-heading">Experimente com um exemplo</h2>
+              <p>Abra um fluxo de atendimento fictício e explore o relatório.</p>
+            </div>
+            <button type="button" class="button button-quiet" id="load-example">Usar diagrama de exemplo <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="results" id="results" aria-labelledby="result-heading" hidden>
+        <div class="wrap">
+          <div class="result-header">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-dot"></span> Checklist EPROC</p>
+              <h1 id="result-heading" tabindex="-1">Resultado da análise</h1>
+              <p class="result-file"><svg class="icon"><use href="#i-file"/></svg> <span id="result-filename"></span></p>
+            </div>
+            <div class="result-actions">
+              <button type="button" class="button button-quiet" id="new-file"><svg class="icon"><use href="#i-upload"/></svg> Trocar arquivo</button>
+              <button type="button" class="button button-primary" id="download-report"><svg class="icon"><use href="#i-download"/></svg> Baixar relatório</button>
+            </div>
+          </div>
+          <p class="notice" id="result-import-status" role="status" aria-live="polite" hidden></p>
+          <p id="result-summary" class="result-summary" aria-live="polite"></p>
+          <details class="notice warning-notice" id="analysis-warnings" hidden>
+            <summary>Avisos de leitura do BPMN</summary>
+            <ul id="analysis-warning-list"></ul>
+          </details>
+          <dl class="metrics" aria-label="Resumo do checklist">
+            <div class="metric" data-status="fail"><dt><svg class="icon"><use href="#i-alert"/></svg> Com pendências</dt><dd id="count-fail">0</dd></div>
+            <div class="metric" data-status="review"><dt><svg class="icon"><use href="#i-review"/></svg> Revisão manual</dt><dd id="count-review">0</dd></div>
+            <div class="metric" data-status="pass"><dt><svg class="icon"><use href="#i-check"/></svg> Conformes</dt><dd id="count-pass">0</dd></div>
+            <div class="metric" data-status="na"><dt><svg class="icon"><use href="#i-minus"/></svg> Não se aplicam</dt><dd id="count-na">0</dd></div>
+          </dl>
+
+          <div class="result-grid">
+            <section class="viewer-card" aria-labelledby="viewer-heading">
+              <div class="viewer-head">
+                <h2 id="viewer-heading">Diagrama</h2>
+                <div class="viewer-actions" role="group" aria-label="Controles de visualização">
+                  <button type="button" class="icon-button" id="zoom-out" aria-label="Reduzir zoom" title="Reduzir zoom"><svg class="icon"><use href="#i-minus"/></svg></button>
+                  <button type="button" class="icon-button" id="zoom-in" aria-label="Aumentar zoom" title="Aumentar zoom"><svg class="icon"><use href="#i-plus"/></svg></button>
+                  <button type="button" class="icon-button" id="zoom-fit" aria-label="Ajustar à tela" title="Ajustar à tela"><svg class="icon"><use href="#i-fit"/></svg></button>
+                </div>
+              </div>
+              <label class="diagram-select" id="diagram-select-wrapper" hidden>Diagrama exibido <select id="diagram-select"></select></label>
+              <div class="viewer-shell" id="viewer-shell">
+                <div id="viewer" aria-label="Visualização do diagrama BPMN"></div>
+                <p id="viewer-message" class="notice viewer-message" role="status" hidden></p>
+              </div>
+            </section>
+
+            <section class="checks-panel" aria-labelledby="checks-heading">
+              <h2 id="checks-heading">Itens do checklist</h2>
+              <div class="filters" role="group" aria-label="Filtrar por situação">
+                <button type="button" id="filter-all" class="filter" data-filter="all" aria-pressed="true">Todos</button>
+                <button type="button" id="filter-fail" class="filter" data-filter="fail" aria-pressed="false">Pendências</button>
+                <button type="button" id="filter-review" class="filter" data-filter="review" aria-pressed="false">Revisão</button>
+                <button type="button" id="filter-pass" class="filter" data-filter="pass" aria-pressed="false">Conformes</button>
+                <button type="button" id="filter-na" class="filter" data-filter="na" aria-pressed="false">Não se aplica</button>
+              </div>
+              <div id="check-list" class="check-list"></div>
+              <p id="filter-message" class="notice" role="status" hidden></p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="method wrap" id="metodologia" aria-labelledby="method-heading">
+        <div class="method-intro">
+          <h2 id="method-heading">Como funciona</h2>
+        </div>
+        <div class="method-grid">
+          <article class="method-card">
+            <svg class="icon"><use href="#i-stack"/></svg>
+            <h3>Verifique a estrutura</h3>
+            <p>A análise lê o XML e identifica problemas de modelagem que podem ser detectados no arquivo.</p>
+          </article>
+          <article class="method-card">
+            <svg class="icon"><use href="#i-review"/></svg>
+            <h3>Revise o contexto</h3>
+            <p>Examine com a equipe os itens que dependem da leitura do fluxo e do contexto do processo.</p>
+          </article>
+          <article class="method-card">
+            <svg class="icon"><use href="#i-download"/></svg>
+            <h3>Registre a análise</h3>
+            <p>Baixe o relatório para acompanhar os ajustes e compartilhar os resultados da revisão.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-content">
+          <div class="brand">
+            <span class="brand-mark"><svg class="icon"><use href="#i-brand"/></svg></span>
+            <span>AutoSuporte<small>Ferramenta de apoio à revisão BPMN</small></span>
+          </div>
+          <div class="footer-links">
+            <a href="https://www.seplan.sc.gov.br/eproc/" target="_blank" rel="noopener noreferrer">EPROC / SEPLAN SC <svg class="icon"><use href="#i-external"/></svg></a>
+            <a href="https://github.com/bpmn-io/bpmnlint" target="_blank" rel="noopener noreferrer">Motor bpmnlint <svg class="icon"><use href="#i-external"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-art" aria-hidden="true">AutoSuporte</div>
+      </div>
+    </footer>
+
+    <dialog class="catalog-dialog" id="checklist-dialog" aria-labelledby="checklist-heading">
+      <div class="catalog-head">
+        <div>
+          <h2 id="checklist-heading">Checklist EPROC</h2>
+          <p>Consulte os critérios usados na análise do processo.</p>
+        </div>
+        <button type="button" class="button button-quiet" id="close-checklist">Fechar</button>
+      </div>
+      <div class="catalog-content" id="catalog-content"></div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
