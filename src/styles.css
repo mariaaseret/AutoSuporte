@@ -180,14 +180,14 @@ a { color: inherit; text-decoration: none; }
 .method-card p { margin-top: 7px; max-width: 330px; }
 
 .footer { overflow: hidden; border-radius: 46px 46px 0 0; background: var(--wash); }
-.footer-content { display: flex; align-items: center; justify-content: space-between; padding-block: 34px 24px; gap: 22px; }
-.footer .brand small { font-size: 11px; font-weight: 700; letter-spacing: 0; }
+.footer-content { display: flex; align-items: center; justify-content: space-between; padding-block: 25px 16px; gap: 20px; }
+.footer-marks { display: flex; align-items: center; gap: 10px; }
+.footer-mark-divider { flex: 0 0 1px; height: 62px; background: #c7cac3; }
+.footer-affiliation { display: block; width: clamp(138px, 13.5vw, 168px); height: auto; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 14px 26px; color: var(--body); font-size: 13px; font-weight: 700; }
 .footer-links a { display: inline-flex; align-items: center; gap: 4px; }
 .footer-links .icon { width: 15px; height: 15px; }
-.footer-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; padding-block: 16px 25px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 13px; }
-.footer-credit { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-width: 0; }
-.footer-affiliation { display: block; width: clamp(140px, 13vw, 168px); max-width: 100%; height: auto; }
+.footer-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; padding-block: 28px 34px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 13px; }
 .footer-meta a { color: var(--body); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
 .validation-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
 .validation-status::before { width: 6px; height: 6px; border-radius: 50%; background: #788765; content: ""; }
@@ -375,9 +375,9 @@ main:has(#results:not([hidden])) .hero, main:has(#results:not([hidden])) #upload
   .viewer-card, .checks-panel { padding: 12px; border-radius: 20px; }
   .viewer-shell { height: 315px; }
   .footer { border-radius: 26px 26px 0 0; }
-  .footer-content { align-items: start; flex-direction: column; padding-block: 25px; }
-  .footer-meta, .footer-credit { align-items: flex-start; flex-direction: column; }
-  .footer-meta { gap: 14px; }
+  .footer-content { align-items: flex-start; flex-direction: column; gap: 16px; padding-block: 22px 18px; }
+  .footer-mark-divider { height: 48px; }
+  .footer-meta { align-items: flex-start; flex-direction: column; gap: 10px; padding-block: 19px 27px; }
 }
 
 @media (max-width: 350px) {
