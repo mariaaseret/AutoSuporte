@@ -35,6 +35,21 @@ test('a amostra selecionável tem um achado com vínculo e mantém os documentos
   assert.equal(check(result, 'eventos-temporais').status, 'na');
 });
 
+test('o catálogo da v2 preserva as referências do checklist e identifica a seção do guia', async () => {
+  const byId = new Map(checklist.map(item => [item.id, item]));
+
+  assert.match(byId.get('cartao-taiga').reference, /^Checklist original/);
+  assert.match(byId.get('fluxo-padrao').reference, /^Checklist original/);
+  assert.ok(byId.get('fluxo-padrao').additionalReferences.some(reference => reference.includes('§4.4')));
+  assert.match(byId.get('cores-preenchimento').reference, /^Guia EPROC-SC · §2\.1\.3$/);
+  assert.ok(checklist.every(item => Array.isArray(item.additionalReferences)));
+
+  const sourceSections = new Set(checklist.flatMap(item => [item.reference, ...item.additionalReferences]).flatMap(reference =>
+    [...reference.matchAll(/§([2-7])\b/g)].map(match => match[1])
+  ));
+  assert.deepEqual([...sourceSections].sort(), ['2', '3', '4', '5', '6', '7']);
+});
+
 test('identifica saídas exclusivas pelo fluxo do XML, sem exigir legenda na convergência', async () => {
   const decision = (firstPath, secondPath) => document(processXml(`
     ${start}

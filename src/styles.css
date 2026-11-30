@@ -252,6 +252,7 @@ main:has(#results:not([hidden])) .hero, main:has(#results:not([hidden])) #upload
 .check-title { font-size: 15px; font-weight: 800; line-height: 1.4; }
 .check-section { color: var(--quiet); font-size: 11px; line-height: 1.45; font-weight: 750; }
 .check-description, .check-findings { margin-top: 7px; color: var(--body); font-size: 13px; line-height: 1.48; }
+.check-reference { margin-top: 6px; color: var(--quiet); font-size: 11px; line-height: 1.45; }
 .status-pill { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 22px; padding: 2px 7px; border-radius: 7px; background: #ececea; color: #535359; font-size: 10px; line-height: 1.4; font-weight: 800; white-space: nowrap; }
 .status-pill[data-status="fail"] { color: #8d3328; background: #f9e8e4; }
 .status-pill[data-status="review"] { color: #745016; background: #fbf0d7; }
@@ -271,6 +272,9 @@ main:has(#results:not([hidden])) .hero, main:has(#results:not([hidden])) #upload
 .catalog-head h2 { font-size: clamp(23px, 4vw, 33px); letter-spacing: -.04em; font-weight: 750; }
 .catalog-head p { margin-top: 4px; color: var(--body); font-size: 13px; line-height: 1.5; }
 .catalog-head .button { min-height: 39px; }
+.catalog-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; padding: 15px clamp(16px, 3vw, 29px) 0; }
+.catalog-controls label { display: grid; min-width: 0; gap: 4px; color: var(--body); font-size: 12px; font-weight: 750; }
+.catalog-controls input, .catalog-controls select { width: 100%; min-width: 0; min-height: 39px; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; color: var(--ink); font-size: 13px; }
 .catalog-content { display: grid; gap: 16px; padding: clamp(16px, 3vw, 29px); overflow-wrap: anywhere; }
 .catalog-content h3 { font-size: 18px; letter-spacing: -.03em; }
 .catalog-content h4 { font-size: 14px; }
@@ -282,7 +286,7 @@ main:has(#results:not([hidden])) .hero, main:has(#results:not([hidden])) #upload
 .catalog-list dt { font-size: 14px; font-weight: 800; line-height: 1.4; }
 .catalog-list dt:not(:first-child) { margin-top: 12px; }
 .catalog-list dd { margin-top: 3px; color: var(--body); font-size: 13px; line-height: 1.5; }
-.catalog-reference { margin-top: 4px; color: var(--quiet); font-size: 11px; font-weight: 750; }
+.catalog-reference { display: block; margin-top: 4px; color: var(--quiet); font-size: 11px; font-weight: 750; }
 
 @media (max-width: 1050px) {
   .drop-zone { grid-template-columns: auto minmax(0, 1fr); }

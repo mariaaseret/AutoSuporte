@@ -30,8 +30,8 @@ async function runRules(model) {
         return () => ({
           check(node, reporter) {
             if (node === model.rootElement) {
-              for (const { elementId, message, label, severity } of rule.inspect(model)) {
-                reporter.report(elementId, message, { label, severity });
+              for (const { elementId, message, label, severity, diagramId } of rule.inspect(model)) {
+                reporter.report(elementId, message, { label, severity, diagramId });
               }
             }
           }
@@ -65,11 +65,12 @@ export async function validateBpmn(xml) {
       return { ...metadata, status: 'review', findings: [] };
     }
 
-    const findings = ruleReports.map(({ id, message, label, severity }) => ({
+    const findings = ruleReports.map(({ id, message, label, severity, diagramId }) => ({
       elementId: id,
       label,
       message,
-      severity
+      severity,
+      ...(diagramId ? { diagramId } : {})
     }));
 
     let status = 'pass';

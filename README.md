@@ -1,8 +1,8 @@
 # AutoSuporte BPMN
 
-Ferramenta de apoio à revisão de diagramas BPMN com base no checklist do Escritório de Gestão e Desburocratização de Processos (EPROC/SEPLAN de Santa Catarina). [Portal do EPROC](https://www.seplan.sc.gov.br/eproc/)
+Ferramenta de apoio à revisão de diagramas BPMN com base no Guia de Notação e Modelagem de Processos EPROC-SC e no checklist do Escritório de Gestão e Desburocratização de Processos de Santa Catarina. [Portal do EPROC](https://www.seplan.sc.gov.br/eproc/)
 
-[Acesse o AutoSuporte no GitHub Pages](https://mariaaseret.github.io/AutoSuporte/)
+[Acesse a versão 2 em validação no GitHub Pages](https://mariaaseret.github.io/AutoSuporte/v2/)
 
 ## Como usar
 
@@ -15,7 +15,9 @@ O processamento ocorre no navegador. O aplicativo carrega a imagem, as fontes e 
 
 ## Critérios e manutenção
 
-O catálogo na interface descreve os critérios da página 2 do checklist usado neste projeto e duas orientações de conectores da página 1. A página 1 também contém o exemplo que orientou a interpretação das legendas de decisões exclusivas. Em decisões exclusivas, cada caminho deve ter uma legenda que descreva a condição. Nos gateways usados só para convergência, a regra de legendas das saídas fica dispensada.
+O catálogo na interface reúne o checklist original e os critérios de modelagem do guia, edição de novembro de 2026. Cada item indica o documento e a seção de referência. A busca do catálogo pode ser filtrada por documento. Em decisões exclusivas, cada caminho deve ter uma legenda que descreva a condição. Nos gateways usados só para convergência, a regra de legendas das saídas fica dispensada.
+
+Os exemplos gráficos do guia orientam a interpretação das verificações visuais, incluindo alinhamento, continuidade entre eventos de mensagem e correções entre participantes. A análise usa as informações gráficas BPMN DI quando elas estão disponíveis. Indícios de desenho, convenções de redação e casos que dependem da finalidade da modelagem podem exigir confirmação do revisor.
 
 Nas decisões com múltiplas saídas não paralelas, defina o fluxo padrão e confirme se ele representa o caminho esperado. Em um gateway exclusivo baseado em eventos, registre `Caminho esperado: nome da saída` na documentação BPMN do gateway. Os gateways paralelos e as saídas incondicionais simultâneas de uma atividade ficam fora desse critério.
 
@@ -39,4 +41,4 @@ pnpm dev
 
 `pnpm build` gera `dist/index.html`, com o aplicativo e os recursos incorporados. Abra o HTML no navegador para uso local ou sirva a pasta `dist/` em uma hospedagem estática. A compilação inclui os avisos de licença das dependências distribuídas.
 
-O GitHub Pages usa a raiz da branch `gh-pages` deste repositório. Para atualizar a página publicada, copie o conteúdo de `dist/` para essa branch e preserve o arquivo `.nojekyll`.
+O GitHub Pages usa a branch `gh-pages` deste repositório. A versão em validação é publicada copiando o conteúdo de `dist/` para a pasta `v2/` dessa branch. Os arquivos de publicação da versão principal ficam na raiz.

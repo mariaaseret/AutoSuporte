@@ -1,5 +1,8 @@
 import { inspectCrossings } from './layout.js';
 import { finding, isType, labelOf } from './model.js';
+import { guideCollaborationChecks, guideCollaborationUpdates } from './guide-collaboration.js';
+import { guideLanguageChecks, guideLanguageUpdates } from './guide-language.js';
+import { guideLayoutChecks, guideLayoutUpdates } from './guide-layout.js';
 
 const diagram = 'Diagrama';
 const practices = 'Boas práticas';
@@ -140,7 +143,7 @@ function inspectDefaultFlows(model) {
   ];
 }
 
-export const definitions = [
+const originalChecklist = [
   {
     id: 'inicio-piscina',
     title: 'Evento de início por piscina',
@@ -380,6 +383,23 @@ export const definitions = [
   }
 ];
 
-export function publicMetadata({ id, title, section, type, reference, description }) {
-  return { id, title, section, type, reference, description };
+const extensions = [guideLanguageUpdates, guideLayoutUpdates, guideCollaborationUpdates];
+
+export const definitions = [
+  ...originalChecklist.map((check) => {
+    const updates = extensions.map((extension) => extension[check.id]).filter(Boolean);
+    return {
+      ...check,
+      ...Object.assign({}, ...updates),
+      reference: `Checklist original · ${check.reference}`,
+      additionalReferences: [...new Set(updates.flatMap((change) => change.additionalReferences || []))]
+    };
+  }),
+  ...guideLanguageChecks,
+  ...guideLayoutChecks,
+  ...guideCollaborationChecks
+];
+
+export function publicMetadata({ id, title, section, type, reference, additionalReferences = [], description }) {
+  return { id, title, section, type, reference, additionalReferences, description };
 }

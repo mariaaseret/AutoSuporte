@@ -14,6 +14,11 @@ const statuses = {
   na: 'Não se aplica'
 };
 const statusOrder = Object.keys(statuses);
+const checkModes = {
+  automatic: 'Verificação automática',
+  assisted: 'Verificação assistida',
+  manual: 'Revisão manual'
+};
 const manualOptions = [
   ['pass', 'Conforme'],
   ['fail', 'Requer ajuste'],
@@ -86,14 +91,14 @@ function resolvedStatus(check) {
 
 function displayFindings(check) {
   const list = element('ul', 'check-findings');
-  for (const { message, elementId, label } of check.findings) {
+  for (const { message, elementId, label, diagramId } of check.findings) {
     const item = element('li');
     item.append(element('span', 'finding-message', message));
     if (elementId) {
       const locator = element('button', 'finding-link', label || elementId);
       locator.type = 'button';
       locator.title = `Localizar ${label || elementId} no diagrama`;
-      locator.addEventListener('click', () => { void locateFinding(elementId, label); });
+      locator.addEventListener('click', () => { void locateFinding(elementId, label, diagramId); });
       item.append(locator);
     }
     list.append(item);
@@ -139,6 +144,7 @@ function displayCheck(check) {
   if (manualDecisions.has(check.id)) badge.title = 'Parecer registrado pelo revisor';
   top.append(copy, badge);
   item.append(top, element('p', 'check-description', check.description));
+  item.append(element('p', 'check-reference', checkReferences(check).join(' · ')));
   if (check.findings.length) item.append(displayFindings(check));
   if (check.status === 'review') item.append(displayManualActions(check));
   return item;
@@ -149,7 +155,7 @@ function renderResults() {
   for (const check of analysis.checks) counts[resolvedStatus(check)]++;
   for (const [status, count] of Object.entries(counts)) byId(`count-${status}`).textContent = count;
   byId('result-filename').textContent = fileName;
-  byId('result-summary').textContent = `${analysis.checks.length} itens do checklist · ${isExample ? 'Exemplo demonstrativo' : 'Arquivo analisado no navegador'}`;
+  byId('result-summary').textContent = `${analysis.checks.length} critérios EPROC · ${isExample ? 'Exemplo demonstrativo' : 'Arquivo analisado no navegador'}`;
 
   const visibleChecks = analysis.checks
     .filter((check) => filter === 'all' || resolvedStatus(check) === filter)
@@ -160,19 +166,39 @@ function renderResults() {
   filters.forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter)));
 }
 
+function checkReferences(check) {
+  return [check.reference, ...check.additionalReferences];
+}
+
+function searchText(value) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
+}
+
 function renderCatalog() {
   const catalog = byId('catalog-content');
+  const query = searchText(byId('catalog-search').value);
+  const source = byId('catalog-source').value;
+  const prefix = source === 'guide' ? 'Guia EPROC-SC' : 'Checklist original';
   const groups = new Map();
   for (const check of checklist) {
+    const references = checkReferences(check);
+    if (source !== 'all' && !references.some((reference) => reference.startsWith(prefix))) continue;
+    if (query && !searchText([check.title, check.section, check.description, ...references].join(' ')).includes(query)) continue;
     if (!groups.has(check.section)) groups.set(check.section, []);
     groups.get(check.section).push(check);
+  }
+
+  catalog.replaceChildren();
+  if (!groups.size) {
+    catalog.append(element('p', '', 'Nenhum critério encontrado.'));
+    return;
   }
   for (const [section, checks] of groups) {
     const card = element('section', 'catalog-section');
     const list = element('dl', 'catalog-list');
     for (const check of checks) {
       const detail = element('dd', '', check.description);
-      detail.append(element('small', 'catalog-reference', check.reference));
+      detail.append(element('small', 'catalog-reference', [checkModes[check.type], ...checkReferences(check)].join(' · ')));
       list.append(element('dt', '', check.title), detail);
     }
     card.append(element('h3', '', section), list);
@@ -263,11 +289,15 @@ async function openDiagram(index) {
   }
 }
 
-async function locateFinding(id, label) {
+async function locateFinding(id, label, diagramId) {
   if (!viewer || busy || viewerBusy) return;
   const registry = viewer.get('elementRegistry');
-  if (!viewerReady || !registry.get(id)) {
-    const index = modelDiagrams().findIndex((diagram) => diagram.plane?.planeElement?.some((item) => item?.bpmnElement?.id === id));
+  const diagrams = modelDiagrams();
+  const targetDiagram = diagramId ? diagrams.findIndex((diagram) => diagram.id === diagramId) : -1;
+  if (targetDiagram >= 0) {
+    if (!viewerReady || Number(diagramSelect.value) !== targetDiagram) await openDiagram(targetDiagram);
+  } else if (!viewerReady || !registry.get(id)) {
+    const index = diagrams.findIndex((diagram) => diagram.plane?.planeElement?.some((item) => item?.bpmnElement?.id === id));
     if (index !== -1) await openDiagram(index);
   }
 
@@ -355,10 +385,10 @@ function importFile(file) {
 function downloadReport() {
   if (!analysis) return;
   const parts = [
-    'AutoSuporte · Relatório de revisão BPMN',
+    'AutoSuporte v2 · Relatório de revisão BPMN',
     `Arquivo — ${fileName}`,
     `Relatório gerado em ${new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date())} (Brasília)`,
-    'Referência — Checklist do EPROC/SEPLAN',
+    'Referências — Guia de Notação e Modelagem de Processos EPROC-SC (novembro de 2026) e checklist original',
     isExample ? 'Origem — Exemplo demonstrativo' : 'Origem — Arquivo importado',
     'Use o relatório como apoio à revisão do processo.',
     ''
@@ -368,9 +398,9 @@ function downloadReport() {
   }
   for (const check of analysis.checks) {
     const decision = manualDecisions.has(check.id) ? ' (parecer do revisor)' : '';
-    parts.push(`[${statuses[resolvedStatus(check)]}${decision}] ${check.section} — ${check.title}`, check.description, check.reference);
-    for (const { label, elementId, message } of check.findings) {
-      const location = [label, elementId && label !== elementId ? elementId : ''].filter(Boolean).join(' · ');
+    parts.push(`[${statuses[resolvedStatus(check)]}${decision}] ${check.section} — ${check.title}`, check.description, ...checkReferences(check));
+    for (const { label, elementId, message, diagramId } of check.findings) {
+      const location = [label, elementId && label !== elementId ? elementId : '', diagramId].filter(Boolean).join(' · ');
       parts.push(`  • ${location ? `${location} — ` : ''}${message}`);
     }
     parts.push('');
@@ -433,6 +463,8 @@ filters.forEach((tab) => tab.addEventListener('click', () => {
 }));
 
 renderCatalog();
+byId('catalog-search').addEventListener('input', renderCatalog);
+byId('catalog-source').addEventListener('change', renderCatalog);
 document.querySelectorAll('[data-open-checklist]').forEach((button) => {
   button.addEventListener('click', () => dialog.showModal());
 });

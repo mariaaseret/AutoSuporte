@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fafaf8">
-    <meta name="description" content="Confira diagramas BPMN com o checklist do Escritório de Gestão de Processos da SEPLAN SC.">
-    <title>AutoSuporte | Validador BPMN</title>
+    <meta name="description" content="Confira diagramas BPMN com o Guia de Notação e Modelagem e o checklist do EPROC-SC.">
+    <title>AutoSuporte v2 | Validador BPMN</title>
     <link rel="icon" type="image/png" href="/src/assets/eproc-logo.icon.png?inline">
     <link rel="stylesheet" href="/src/styles.css">
   </head>
@@ -31,7 +31,7 @@
       <div class="wrap topbar-inner">
         <a class="brand" href="#inicio" aria-label="AutoSuporte, início">
           <img class="brand-logo" src="/src/assets/eproc-logo.png" alt="EPROC SEPLAN" width="132" height="117">
-          <span>AutoSuporte<small>Validador BPMN</small></span>
+          <span>AutoSuporte<small>Validador BPMN · v2</small></span>
         </a>
         <nav class="topnav" aria-label="Navegação principal">
           <a href="#validador">Validador</a>
@@ -48,7 +48,7 @@
         <div class="hero-content">
           <p class="eyebrow"><span class="eyebrow-dot"></span> Validador BPMN 2.0</p>
           <h1 id="hero-heading">Confira seu<br> diagrama <span>BPMN.</span></h1>
-          <p class="hero-copy">Use o checklist do EPROC para encontrar pontos de ajuste e orientar a revisão do seu processo.</p>
+          <p class="hero-copy">Use o guia de modelagem e o checklist do EPROC para encontrar pontos de ajuste no seu processo.</p>
           <p class="privacy"><svg class="icon"><use href="#i-lock"/></svg> Seu arquivo permanece no navegador.</p>
         </div>
         <div class="hero-scene" aria-hidden="true">
@@ -97,7 +97,7 @@
         <div class="wrap">
           <div class="result-header">
             <div>
-              <p class="eyebrow"><span class="eyebrow-dot"></span> Checklist EPROC</p>
+              <p class="eyebrow"><span class="eyebrow-dot"></span> Guia e checklist EPROC</p>
               <h1 id="result-heading" tabindex="-1">Resultado da análise</h1>
               <p class="result-file"><svg class="icon"><use href="#i-file"/></svg> <span id="result-filename"></span></p>
             </div>
@@ -192,7 +192,7 @@
         </div>
         <div class="footer-meta">
           <p>Criada por <a href="https://mariaaseret.github.io/">Maria Teresa Silva Santos</a></p>
-          <p class="validation-status">Ferramenta em validação</p>
+          <p class="validation-status">Versão 2 em validação</p>
         </div>
         <div class="footer-art" aria-hidden="true">AutoSuporte</div>
       </div>
@@ -201,10 +201,20 @@
     <dialog class="catalog-dialog" id="checklist-dialog" aria-labelledby="checklist-heading">
       <div class="catalog-head">
         <div>
-          <h2 id="checklist-heading">Checklist EPROC</h2>
-          <p>Consulte os critérios usados na análise do processo.</p>
+          <h2 id="checklist-heading">Critérios do EPROC</h2>
+          <p>Consulte as verificações do guia de modelagem e do checklist.</p>
         </div>
         <button type="button" class="button button-quiet" id="close-checklist">Fechar</button>
+      </div>
+      <div class="catalog-controls">
+        <label>Buscar critério <input id="catalog-search" type="search" placeholder="Ex.: fluxo de sequência"></label>
+        <label>Documento
+          <select id="catalog-source">
+            <option value="all">Todos</option>
+            <option value="guide">Guia EPROC-SC</option>
+            <option value="checklist">Checklist original</option>
+          </select>
+        </label>
       </div>
       <div class="catalog-content" id="catalog-content"></div>
     </dialog>
