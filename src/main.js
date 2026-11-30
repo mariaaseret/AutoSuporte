@@ -45,6 +45,9 @@ let viewerBusy = false;
 let dragDepth = 0;
 let viewer;
 let highlighted;
+let selectedFinding;
+let pendingFinding;
+let locatingFinding = false;
 let viewerReady = false;
 let disposeReviewPanel;
 const manualDecisions = new Map();
@@ -89,18 +92,34 @@ function resolvedStatus(check) {
   return manualDecisions.get(check.id) ?? check.status;
 }
 
+function updateFindingButton(button) {
+  const selected = Boolean(selectedFinding && selectedFinding.id === button.dataset.findingId &&
+    (selectedFinding.diagramId || '') === button.dataset.findingDiagram);
+  button.setAttribute('aria-pressed', String(selected));
+}
+
+function createFindingLink(text, id, label, diagramId) {
+  const button = element('button', 'finding-link', text);
+  button.type = 'button';
+  button.title = `Localizar ${label || id} no diagrama`;
+  button.dataset.findingId = id;
+  button.dataset.findingDiagram = diagramId || '';
+  updateFindingButton(button);
+  button.addEventListener('click', () => {
+    selectedFinding = { id, label, diagramId };
+    pendingFinding = selectedFinding;
+    results.querySelectorAll('.finding-link').forEach(updateFindingButton);
+    void locatePendingFinding();
+  });
+  return button;
+}
+
 function displayFindings(check) {
   const list = element('ul', 'check-findings');
   for (const { message, elementId, label, diagramId } of check.findings) {
     const item = element('li');
     item.append(element('span', 'finding-message', message));
-    if (elementId) {
-      const locator = element('button', 'finding-link', label || elementId);
-      locator.type = 'button';
-      locator.title = `Localizar ${label || elementId} no diagrama`;
-      locator.addEventListener('click', () => { void locateFinding(elementId, label, diagramId); });
-      item.append(locator);
-    }
+    if (elementId) item.append(createFindingLink(label || elementId, elementId, label, diagramId));
     list.append(item);
   }
   return list;
@@ -277,6 +296,7 @@ async function openDiagram(index) {
     diagramSelect.value = String(index);
     setViewerReady(true);
     fitDiagram();
+    syncFindingHighlight();
     warnForViewerIssues(warnings);
     return true;
   } catch {
@@ -285,11 +305,46 @@ async function openDiagram(index) {
   } finally {
     viewerBusy = false;
     diagramSelect.disabled = busy;
+    void locatePendingFinding();
   }
 }
 
-async function locateFinding(id, label, diagramId) {
-  if (!viewer || busy || viewerBusy) return;
+function syncFindingHighlight() {
+  if (!viewer || !viewerReady) return false;
+  const canvas = viewer.get('canvas');
+  const id = selectedFinding?.id;
+  const visible = Boolean(id && viewer.get('elementRegistry').get(id));
+  if (highlighted && (highlighted !== id || !visible)) {
+    canvas.removeMarker(highlighted, 'finding-highlight');
+    highlighted = undefined;
+  }
+  if (visible && highlighted !== id) {
+    canvas.addMarker(id, 'finding-highlight');
+    highlighted = id;
+  }
+  return visible;
+}
+
+async function locatePendingFinding() {
+  if (busy || viewerBusy || locatingFinding) return;
+  locatingFinding = true;
+  try {
+    while (pendingFinding && !busy && !viewerBusy) {
+      const finding = pendingFinding;
+      pendingFinding = undefined;
+      await locateFinding(finding);
+    }
+  } finally {
+    locatingFinding = false;
+  }
+}
+
+async function locateFinding(finding) {
+  const { id, label, diagramId } = finding;
+  if (!viewer) {
+    setViewerStatus('A visualização gráfica está indisponível.');
+    return;
+  }
   const registry = viewer.get('elementRegistry');
   const diagrams = modelDiagrams();
   const targetDiagram = diagramId ? diagrams.findIndex((diagram) => diagram.id === diagramId) : -1;
@@ -300,16 +355,13 @@ async function locateFinding(id, label, diagramId) {
     if (index !== -1) await openDiagram(index);
   }
 
-  if (!viewerReady || !registry.get(id)) {
+  if (finding !== selectedFinding) return;
+  if (!syncFindingHighlight()) {
     setViewerStatus(`O elemento ${label || id} não aparece na visualização disponível.`);
     return;
   }
 
-  const canvas = viewer.get('canvas');
-  if (highlighted) canvas.removeMarker(highlighted, 'finding-highlight');
-  highlighted = id;
-  canvas.addMarker(id, 'finding-highlight');
-  canvas.scrollToElement(id, 26);
+  viewer.get('canvas').scrollToElement(id, 26);
   setViewerStatus();
   byId('viewer-shell').scrollIntoView({ block: 'nearest' });
 }
@@ -344,11 +396,13 @@ async function analyze(name, readXml, example = false) {
     analysis = nextAnalysis;
     fileName = name;
     isExample = example;
+    selectedFinding = undefined;
+    pendingFinding = undefined;
     manualDecisions.clear();
     filter = 'all';
     renderResults();
     disposeReviewPanel?.();
-    disposeReviewPanel = mountReviewPanel(byId('review-assistant'), { analysis, xml, locateFinding });
+    disposeReviewPanel = mountReviewPanel(byId('review-assistant'), { analysis, xml, createFindingLink });
     setImportStatus();
 
     const notice = byId('analysis-warnings');
@@ -365,6 +419,7 @@ async function analyze(name, readXml, example = false) {
     setImportStatus(error.message || 'Não foi possível analisar o arquivo.', 'error');
   } finally {
     setBusy(false);
+    void locatePendingFinding();
   }
 }
 

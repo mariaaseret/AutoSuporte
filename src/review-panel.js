@@ -15,20 +15,19 @@ function button(label, className) {
   return node;
 }
 
-function suggestionItem(suggestion, locateFinding) {
+function suggestionItem(suggestion, createFindingLink) {
   const item = element('li', 'review-suggestion');
   item.append(element('h3', '', suggestion.title), element('p', '', suggestion.action));
   if (suggestion.rationale) item.append(element('p', 'review-rationale', suggestion.rationale));
   if (suggestion.draft) item.append(element('p', 'review-draft', `Exemplo de redação — ${suggestion.draft}`));
   if (suggestion.elementId) {
-    const locate = button(`Localizar ${suggestion.label || suggestion.elementId}`, 'finding-link');
-    locate.addEventListener('click', () => { void locateFinding(suggestion.elementId, suggestion.label); });
-    item.append(locate);
+    const { elementId, label, diagramId } = suggestion;
+    item.append(createFindingLink(`Localizar ${label || elementId}`, elementId, label, diagramId));
   }
   return item;
 }
 
-export function mountReviewPanel(container, { analysis, xml, locateFinding }) {
+export function mountReviewPanel(container, { analysis, xml, createFindingLink }) {
   const panel = element('details', 'review-panel');
   const summary = element('summary', 'review-summary', 'Assistente de revisão');
   const body = element('div', 'review-body');
@@ -64,7 +63,7 @@ export function mountReviewPanel(container, { analysis, xml, locateFinding }) {
       status.textContent = suggestions.length
         ? 'Use estas sugestões para planejar os ajustes. Registre seu parecer nos itens do checklist.'
         : 'O assistente não encontrou sugestões específicas para este arquivo. Você pode revisar os itens do checklist abaixo.';
-      list.replaceChildren(...suggestions.map((suggestion) => suggestionItem(suggestion, locateFinding)));
+      list.replaceChildren(...suggestions.map((suggestion) => suggestionItem(suggestion, createFindingLink)));
       if (suggestions.length < 2) return;
 
       const availability = await reviewPlanAvailability();
@@ -103,7 +102,7 @@ export function mountReviewPanel(container, { analysis, xml, locateFinding }) {
       });
       if (controller.signal.aborted || disposed) return;
       heading.textContent = 'Roteiro priorizado pela IA';
-      list.replaceChildren(...ranked.map((suggestion) => suggestionItem(suggestion, locateFinding)));
+      list.replaceChildren(...ranked.map((suggestion) => suggestionItem(suggestion, createFindingLink)));
       modelStatus.textContent = 'Confira se a ordem proposta faz sentido para este processo.';
     } catch {
       if (!disposed) modelStatus.textContent = controller.signal.aborted
