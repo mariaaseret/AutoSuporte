@@ -144,7 +144,6 @@ function displayCheck(check) {
   if (manualDecisions.has(check.id)) badge.title = 'Parecer registrado pelo revisor';
   top.append(copy, badge);
   item.append(top, element('p', 'check-description', check.description));
-  item.append(element('p', 'check-reference', checkReferences(check).join(' · ')));
   if (check.findings.length) item.append(displayFindings(check));
   if (check.status === 'review') item.append(displayManualActions(check));
   return item;

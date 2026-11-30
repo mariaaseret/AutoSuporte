@@ -64,7 +64,7 @@ function inspectContinuity(model) {
     if (missing.length) {
       issues.push(finding(element, `Conecte este elemento ao fluxo principal ou de exceção com fluxo de sequência de ${missing.join(' e ')}.`, 'fail'));
     } else {
-      issues.push(finding(element, 'A mensagem externa aciona ou encerra este trecho. Confira se ele representa a exceção de correção prevista no guia e se o fluxo executável tem continuidade no Camunda.'));
+      issues.push(finding(element, 'A mensagem externa aciona ou encerra este trecho. Confira se ele representa uma exceção para correção e se o fluxo executável tem continuidade no Camunda.'));
     }
   }
   return issues;
@@ -106,7 +106,7 @@ const correctionText = /\b(?:corrigir|corre(?:ção|ções)|incorret\p{L}*|ajust
 
 function inspectExternalCorrection(model) {
   return messageExchanges(model).filter(({ flow }) => [flow, flow.sourceRef, flow.targetRef].some(element => correctionText.test(labelOf(element))))
-    .map(({ flow }) => finding(flow, 'Possível correção externa. Compare com a Figura 11: modele solicitação e devolução da correção como mensagens entre as piscinas e conecte o retorno à reanálise na piscina responsável.'));
+    .map(({ flow }) => finding(flow, 'Possível correção externa. Modele a solicitação e a devolução da correção como mensagens entre as piscinas e conecte o retorno à reanálise na piscina responsável.'));
 }
 
 function inspectExternalPools(model) {
@@ -293,7 +293,7 @@ export const guideCollaborationChecks = [
   {
     id: 'correcao-externa', title: 'Exceção de correção com participante externo', section: connectorsSection, type: 'assisted',
     reference: guide('§2.4.5 · Figura 11'),
-    description: 'Quando houver correção externa, confira os eventos de envio e recebimento, a troca de mensagens entre piscinas e a retomada do fluxo após a devolução conforme a Figura 11.',
+    description: 'Quando houver correção externa, confira os eventos de envio e recebimento, a troca de mensagens entre piscinas e a retomada do fluxo após a devolução.',
     applies: model => messageExchanges(model).length > 0,
     reviewWhenClean: true,
     inspect: inspectExternalCorrection

@@ -252,7 +252,6 @@ main:has(#results:not([hidden])) .hero, main:has(#results:not([hidden])) #upload
 .check-title { font-size: 15px; font-weight: 800; line-height: 1.4; }
 .check-section { color: var(--quiet); font-size: 11px; line-height: 1.45; font-weight: 750; }
 .check-description, .check-findings { margin-top: 7px; color: var(--body); font-size: 13px; line-height: 1.48; }
-.check-reference { margin-top: 6px; color: var(--quiet); font-size: 11px; line-height: 1.45; }
 .status-pill { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 22px; padding: 2px 7px; border-radius: 7px; background: #ececea; color: #535359; font-size: 10px; line-height: 1.4; font-weight: 800; white-space: nowrap; }
 .status-pill[data-status="fail"] { color: #8d3328; background: #f9e8e4; }
 .status-pill[data-status="review"] { color: #745016; background: #fbf0d7; }

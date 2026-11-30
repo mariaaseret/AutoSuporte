@@ -165,7 +165,7 @@ function inspectPoolTitlePositions(model) {
       const label = shape.label?.bounds;
       const labelOutsideLeft = validBounds(label) && center(label).x > shape.bounds.x + Math.min(50, shape.bounds.width / 4);
       if (shape.isHorizontal === false || labelOutsideLeft) {
-        results.push(finding(pool, 'Confira a posição do nome desta piscina. O exemplo do guia usa a faixa de identificação à esquerda.'));
+        results.push(finding(pool, 'Confira se o nome desta piscina está na faixa de identificação à esquerda.'));
       }
     }
     return results;

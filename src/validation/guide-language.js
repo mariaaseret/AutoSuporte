@@ -69,7 +69,7 @@ function inspectNumbering(model) {
   const missing = named.filter(activity => !numberPrefix.test(labelOf(activity)));
   if (!missing.length) return [];
   if (missing.length === named.length) {
-    return [finding(undefined, 'O guia recomenda numerar as atividades no diagrama e usar uma tabela de atividades na Instrução de Trabalho.')];
+    return [finding(undefined, 'Considere numerar as atividades no diagrama e usar uma tabela de atividades na Instrução de Trabalho.')];
   }
   return missing.map(activity =>
     finding(activity, 'Outras atividades estão numeradas. Confira se esta atividade também deve receber um número.')
