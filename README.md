@@ -2,7 +2,7 @@
 
 Ferramenta de apoio à revisão de diagramas BPMN com base no Guia de Notação e Modelagem de Processos EPROC-SC e no checklist do Escritório de Gestão e Desburocratização de Processos de Santa Catarina. [Portal do EPROC](https://www.seplan.sc.gov.br/eproc/)
 
-[Acesse a versão 2 em validação no GitHub Pages](https://mariaaseret.github.io/AutoSuporte/v2/)
+[Acesse o AutoSuporte no GitHub Pages](https://mariaaseret.github.io/AutoSuporte/)
 
 ## Como usar
 
@@ -41,4 +41,4 @@ pnpm dev
 
 `pnpm build` gera `dist/index.html`, com o aplicativo e os recursos incorporados. Abra o HTML no navegador para uso local ou sirva a pasta `dist/` em uma hospedagem estática. A compilação inclui os avisos de licença das dependências distribuídas.
 
-O GitHub Pages usa a branch `gh-pages` deste repositório. A versão em validação é publicada copiando o conteúdo de `dist/` para a pasta `v2/` dessa branch. Os arquivos de publicação da versão principal ficam na raiz.
+O GitHub Pages usa a raiz da branch `gh-pages` deste repositório. Para publicar uma atualização, copie o conteúdo de `dist/` para essa branch e preserve o arquivo `.nojekyll`.
